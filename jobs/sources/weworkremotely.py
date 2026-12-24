@@ -1,4 +1,3 @@
-import re
 from email.utils import parsedate_to_datetime
 
 from defusedxml import ElementTree
@@ -6,7 +5,6 @@ from defusedxml import ElementTree
 from .base import BaseSource, JobData, location_accepts_us
 
 FEED_URL = "https://weworkremotely.com/categories/remote-programming-jobs.rss"
-PYTHON_PATTERN = re.compile(r"\bpython\b", re.IGNORECASE)
 
 
 class WeWorkRemotelySource(BaseSource):
@@ -15,12 +13,7 @@ class WeWorkRemotelySource(BaseSource):
     def fetch(self) -> list[JobData]:
         response = self.request("GET", FEED_URL)
         root = ElementTree.fromstring(response.content)
-        jobs = []
-        for item in root.iter("item"):
-            job = self.parse(item)
-            if PYTHON_PATTERN.search(job.title) or PYTHON_PATTERN.search(job.description):
-                jobs.append(job)
-        return jobs
+        return [self.parse(item) for item in root.iter("item")]
 
     def parse(self, item) -> JobData:
         raw_title = item.findtext("title", default="")

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from jobs.filters import is_unpaid, rejection_reason
+from jobs.filters import is_internship, is_unpaid, rejection_reason
 from jobs.sources.base import JobData
 
 
@@ -15,19 +15,62 @@ def make_job(**overrides) -> JobData:
         "url": "https://example.com/job/1",
         "is_remote": True,
         "accepts_us": True,
+        "employment_type": "Internship",
         "description": "Build APIs with Python and Django.",
     }
     values.update(overrides)
     return JobData(**values)
 
 
-def test_keeps_junior_python_job():
+def test_keeps_junior_python_internship():
     assert rejection_reason(make_job()) is None
 
 
 def test_keeps_developer_title_with_python_in_description():
     job = make_job(title="Backend Engineer Intern")
     assert rejection_reason(job) is None
+
+
+def test_keeps_developer_internship_without_python():
+    job = make_job(title="Junior Java Developer", description="Java and Spring.")
+    assert rejection_reason(job) is None
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Chemical Engineering Intern", "Materials Engineering Intern", "Manufacturing Engineering Intern"],
+)
+def test_rejects_non_software_engineering_internship(title):
+    job = make_job(title=title)
+    assert rejection_reason(job) == "not a developer job"
+
+
+def test_keeps_software_title_with_other_field_name():
+    job = make_job(title="Manufacturing Software Engineer Intern")
+    assert rejection_reason(job) is None
+
+
+def test_rejects_job_that_is_not_an_internship():
+    job = make_job(employment_type="Full-Time")
+    assert rejection_reason(job) == "not an internship"
+
+
+def test_finds_internship_in_title():
+    job = make_job(title="Python Developer Intern", employment_type="")
+    assert is_internship(job) is True
+    assert rejection_reason(job) is None
+
+
+def test_finds_internship_in_level():
+    job = make_job(employment_type="", seniority="Entry Level, Internship")
+    assert is_internship(job) is True
+    assert rejection_reason(job) is None
+
+
+def test_internal_is_not_an_internship():
+    job = make_job(title="Internal Tools Python Developer", employment_type="Full-Time")
+    assert is_internship(job) is False
+    assert rejection_reason(job) == "not an internship"
 
 
 def test_rejects_job_that_is_not_remote():
@@ -95,17 +138,12 @@ def test_rejects_military_only_role():
 
 def test_rejects_intern_without_developer_title():
     job = make_job(title="Internship - Data Analyst")
-    assert rejection_reason(job) == "not a Python developer job"
+    assert rejection_reason(job) == "not a developer job"
 
 
 def test_rejects_non_developer_job():
     job = make_job(title="Chat Support Agent", description="Answer customer chats.")
-    assert rejection_reason(job) == "not a Python developer job"
-
-
-def test_rejects_developer_title_without_python():
-    job = make_job(title="Junior Java Developer", description="Java and Spring.")
-    assert rejection_reason(job) == "not a Python developer job"
+    assert rejection_reason(job) == "not a developer job"
 
 
 def test_rejects_bachelors_degree_required():

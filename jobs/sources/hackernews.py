@@ -7,7 +7,6 @@ from .base import BaseSource, JobData, location_accepts_us
 SEARCH_BY_DATE_URL = "https://hn.algolia.com/api/v1/search_by_date"
 ITEM_URL = "https://news.ycombinator.com/item?id={}"
 HIRING_TITLE = "who is hiring?"
-PYTHON_PATTERN = re.compile(r"\bpython\b", re.IGNORECASE)
 REMOTE_PATTERN = re.compile(r"\bremote\b", re.IGNORECASE)
 REMOTE_REGION_PATTERN = re.compile(r"\bremote\b\s*\(([^)]*)\)", re.IGNORECASE)
 TAG_PATTERN = re.compile(r"<[^>]+>")
@@ -33,7 +32,7 @@ class HackerNewsSource(BaseSource):
             if str(hit.get("parent_id")) != str(story_id):
                 continue
             text = self.clean_text(hit.get("comment_text") or "")
-            if PYTHON_PATTERN.search(text) and REMOTE_PATTERN.search(text):
+            if REMOTE_PATTERN.search(text):
                 jobs.append(self.parse(hit, text))
         return jobs
 

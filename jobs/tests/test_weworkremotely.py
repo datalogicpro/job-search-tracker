@@ -20,12 +20,13 @@ def fetch_with_fixture(monkeypatch):
     return source.fetch()
 
 
-def test_fetch_skips_non_python_jobs(monkeypatch):
+def test_fetch_returns_every_job(monkeypatch):
     jobs = fetch_with_fixture(monkeypatch)
-    assert [job.external_id for job in jobs] == [
-        JOB_URL + "northwind-labs-junior-python-developer",
-        JOB_URL + "brightline-studio-python-backend-engineer",
-        JOB_URL + "python-automation-engineer",
+    assert [job.title for job in jobs] == [
+        "Junior Python Developer",
+        "Framer Website Designer",
+        "Python Backend Engineer",
+        "Python Automation Engineer",
     ]
 
 
@@ -33,6 +34,7 @@ def test_parse_worldwide_job(monkeypatch):
     job = fetch_with_fixture(monkeypatch)[0]
 
     assert job.source == "weworkremotely"
+    assert job.external_id == JOB_URL + "northwind-labs-junior-python-developer"
     assert job.title == "Junior Python Developer"
     assert job.company == "Northwind Labs"
     assert job.url == JOB_URL + "northwind-labs-junior-python-developer"
@@ -45,14 +47,14 @@ def test_parse_worldwide_job(monkeypatch):
 
 
 def test_parse_europe_only_job(monkeypatch):
-    job = fetch_with_fixture(monkeypatch)[1]
+    job = fetch_with_fixture(monkeypatch)[2]
 
     assert job.location == "Europe Only"
     assert job.accepts_us is False
 
 
 def test_parse_title_without_company(monkeypatch):
-    job = fetch_with_fixture(monkeypatch)[2]
+    job = fetch_with_fixture(monkeypatch)[3]
 
     assert job.company == ""
     assert job.title == "Python Automation Engineer"

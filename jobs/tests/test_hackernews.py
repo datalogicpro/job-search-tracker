@@ -41,9 +41,15 @@ def test_fetch_uses_who_is_hiring_story(monkeypatch):
     assert calls == ["story,author_whoishiring", "comment,story_49922569"]
 
 
-def test_fetch_skips_replies_and_non_python_posts(monkeypatch):
+def test_fetch_skips_replies_and_keeps_every_remote_post(monkeypatch):
     jobs = fetch_with_fixture(monkeypatch)
-    assert [job.external_id for job in jobs] == ["50095249", "49925489", "49961551", "49924974"]
+    assert [job.external_id for job in jobs] == [
+        "50095249",
+        "49925489",
+        "49961551",
+        "49930000",
+        "49924974",
+    ]
 
 
 def test_parse_title_after_link_and_location(monkeypatch):
@@ -78,8 +84,16 @@ def test_parse_uk_only_job(monkeypatch):
     assert job.accepts_us is False
 
 
-def test_parse_post_without_title_falls_back_to_second_part(monkeypatch):
+def test_parse_non_python_job(monkeypatch):
     job = fetch_with_fixture(monkeypatch)[3]
+
+    assert job.company == "Ironbark"
+    assert job.title == "Rust Engineer"
+    assert job.accepts_us is True
+
+
+def test_parse_post_without_title_falls_back_to_second_part(monkeypatch):
+    job = fetch_with_fixture(monkeypatch)[4]
 
     assert job.company == "Quillworks"
     assert job.title == "Remote (US)"

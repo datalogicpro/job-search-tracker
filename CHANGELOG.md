@@ -52,3 +52,20 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Email settings use Django 6.1's `MAILERS` setting instead of the deprecated
   `EMAIL_*` settings
 - Jobicy salaries are read from `salaryMin` and `salaryMax`, kept only when yearly
+- Only internships are kept now. A job counts as an internship when its title,
+  employment type, or job level says so.
+- Developer internships in any language are kept, not just Python ones.
+  Non-software engineering internships (chemical, materials, manufacturing,
+  and similar) are rejected unless the title also says "software".
+- Himalayas, JSearch, Jobicy, and TheirStack now search for internships,
+  and TheirStack skips jobs that are already closed.
+- Remote OK, We Work Remotely, and Hacker News no longer drop jobs that
+  don't mention Python.
+- The US location check now accepts "City, ST" when the state code isn't also
+  a country code (for example "Mequon, WI"). TheirStack jobs also count as US
+  when TheirStack marks them as US and the location is "City, ST".
+
+### Removed
+
+- The Muse source. The Muse closed its public jobs API in November 2026,
+  and every request to it now returns 404.

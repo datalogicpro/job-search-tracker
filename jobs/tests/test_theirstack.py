@@ -3,7 +3,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from jobs.sources.theirstack import TheirStackSource
+import pytest
+
+from jobs.sources.theirstack import TITLE_PATTERNS, TheirStackSource
 
 FIXTURE = Path(__file__).parent / "fixtures" / "theirstack.json"
 TEST_KEY = "test-key"
@@ -44,7 +46,7 @@ def test_fetch_skips_without_key(monkeypatch, settings):
     assert calls == []
 
 
-def test_fetch_sends_bearer_token_and_us_remote_body(monkeypatch, settings):
+def test_fetch_sends_bearer_token_and_us_remote_internship_body(monkeypatch, settings):
     calls = []
     fetch_with_fixture(monkeypatch, settings, calls)
 
@@ -52,6 +54,10 @@ def test_fetch_sends_bearer_token_and_us_remote_body(monkeypatch, settings):
     assert method == "POST"
     assert headers == {"Authorization": f"Bearer {TEST_KEY}"}
     assert body["job_country_code_or"] == ["US"]
+    assert body["job_title_pattern_or"] == TITLE_PATTERNS
+    assert "job_technology_slug_or" not in body
+    assert body["employment_statuses_or"] == ["internship"]
+    assert body["is_closed"] is False
     assert body["remote"] is True
     assert body["company_type"] == "direct_employer"
 
@@ -88,3 +94,19 @@ def test_parse_closed_agency_job(monkeypatch, settings):
     assert job.salary_currency == ""
     assert job.is_recruiting_agency is True
     assert job.closed_at == datetime(2026, 10, 7, 12, 12, 47, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize("location", ["Chelmsford, MA", "Canonsburg, PA", "Pomona, CA 91768"])
+def test_us_job_with_city_and_state_code_accepts_us(location):
+    item = {"country_code": "US", "country_codes": ["US"]}
+    assert TheirStackSource.accepts_us(item, location) is True
+
+
+def test_city_and_state_code_without_us_country_is_rejected():
+    item = {"country_code": "MA", "country_codes": ["MA"]}
+    assert TheirStackSource.accepts_us(item, "Casablanca, MA") is False
+
+
+def test_us_country_with_non_us_region_is_rejected():
+    item = {"country_code": "US", "country_codes": ["US"]}
+    assert TheirStackSource.accepts_us(item, "Latin America") is False

@@ -14,6 +14,7 @@ def make_job(**overrides) -> JobData:
         "url": "https://example.com/job/1",
         "is_remote": True,
         "accepts_us": True,
+        "employment_type": "Internship",
         "description": "Build APIs with Python and Django.",
     }
     values.update(overrides)
@@ -29,7 +30,7 @@ def test_field_limits_come_from_model():
 
 @pytest.mark.django_db
 def test_save_cuts_long_values_to_fit():
-    job = make_job(seniority="Entry-Level, " * 10, employment_type="Full-Time, " * 10)
+    job = make_job(seniority="Entry-Level, " * 10, employment_type="Internship, " * 10)
 
     saved, rejected = Command().save_jobs([job], set(), "testrun0000")
 
@@ -37,3 +38,13 @@ def test_save_cuts_long_values_to_fit():
     row = Job.objects.get(source="jobicy", external_id="1")
     assert len(row.seniority) == 50
     assert len(row.employment_type) == 50
+
+
+@pytest.mark.django_db
+def test_save_rejects_job_that_is_not_an_internship():
+    job = make_job(employment_type="Full-Time")
+
+    saved, rejected = Command().save_jobs([job], set(), "testrun0000")
+
+    assert (saved, rejected) == (0, 1)
+    assert not Job.objects.exists()

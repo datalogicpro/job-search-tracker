@@ -1,14 +1,19 @@
 import logging
+import re
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
 from django.conf import settings
 
-from .base import BaseSource, JobData, location_accepts_us
+from .base import US_STATE_CODES, BaseSource, JobData, location_accepts_us, names_pattern
 
 logger = logging.getLogger(__name__)
 
 SEARCH_URL = "https://api.theirstack.com/v1/jobs/search"
+TITLE_PATTERNS = ["software", "developer", "programmer", "backend", "frontend", "full stack", "web"]
+STATE_SUFFIX_PATTERN = re.compile(
+    r",\s*(" + names_pattern(US_STATE_CODES) + r")(\s+\d{5})?\s*$"
+)
 
 
 class TheirStackSource(BaseSource):
@@ -23,7 +28,9 @@ class TheirStackSource(BaseSource):
         body = {
             "posted_at_max_age_days": 7,
             "job_country_code_or": ["US"],
-            "job_title_pattern_or": ["junior python", "entry level python", "python intern"],
+            "job_title_pattern_or": TITLE_PATTERNS,
+            "employment_statuses_or": ["internship"],
+            "is_closed": False,
             "remote": True,
             "company_type": "direct_employer",
             "limit": 10,
@@ -44,7 +51,7 @@ class TheirStackSource(BaseSource):
             url=item.get("final_url") or item.get("url") or "",
             location=location or "United States",
             is_remote=bool(item.get("remote")),
-            accepts_us=location_accepts_us(location),
+            accepts_us=self.accepts_us(item, location),
             seniority=item.get("seniority") or "",
             employment_type=", ".join(statuses),
             salary_min=self.to_decimal(item.get("min_annual_salary_usd")),
@@ -55,6 +62,17 @@ class TheirStackSource(BaseSource):
             is_recruiting_agency=bool(company.get("is_recruiting_agency")),
             closed_at=self.parse_closed(item.get("closed_at")),
         )
+
+    @staticmethod
+    def accepts_us(item: dict, location: str) -> bool:
+        """A job is open to the US when its location says so, or when TheirStack
+        marks it as a US job and the location is a "City, ST" US address."""
+        if location_accepts_us(location):
+            return True
+        country_codes = set(item.get("country_codes") or [])
+        if item.get("country_code"):
+            country_codes.add(item["country_code"])
+        return "US" in country_codes and bool(STATE_SUFFIX_PATTERN.search(location))
 
     @staticmethod
     def to_decimal(value) -> Decimal | None:

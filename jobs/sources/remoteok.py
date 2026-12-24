@@ -11,20 +11,7 @@ class RemoteOKSource(BaseSource):
 
     def fetch(self) -> list[JobData]:
         items = self.request("GET", API_URL).json()
-        jobs = []
-        for item in items:
-            if "id" not in item:
-                continue
-            if not self.is_python_job(item):
-                continue
-            jobs.append(self.parse(item))
-        return jobs
-
-    @staticmethod
-    def is_python_job(item: dict) -> bool:
-        tags = [tag.lower() for tag in item.get("tags") or []]
-        title = (item.get("position") or "").lower()
-        return "python" in tags or "python" in title
+        return [self.parse(item) for item in items if "id" in item]
 
     def parse(self, item: dict) -> JobData:
         location = item.get("location") or ""

@@ -11,7 +11,7 @@ class JobicySource(BaseSource):
     name = "jobicy"
 
     def fetch(self) -> list[JobData]:
-        params = {"count": 50, "tag": "python"}
+        params = {"count": 50, "industry": "engineering", "tag": "intern"}
         data = self.request("GET", API_URL, params=params).json()
         return [self.parse(item) for item in data.get("jobs", [])]
 

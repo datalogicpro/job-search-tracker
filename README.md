@@ -1,18 +1,18 @@
 # job-search-tracker
 
-A Django REST API that collects remote, entry-level Python developer jobs from
-free job APIs, filters out jobs that don't fit, serves the rest through one API,
-emails a daily digest of new jobs, and tracks the jobs you apply to.
+A Django REST API that collects remote software developer internships from
+free job APIs, filters out the ones that don't fit, serves the rest through one API,
+emails a daily digest of new internships, and tracks the ones you apply to.
 
-Built for finding remote, entry-level, self-taught-friendly Python backend jobs
-open to US residents, with startups (Y Combinator companies) marked.
+Built for finding remote, self-taught-friendly developer internships open to
+US residents, with startups (Y Combinator companies) marked.
 
 ## Features
 
-- Fetches jobs from 8 sources in one command, with retries and backoff
-- Filters out jobs that are senior (by title or by the source's job level), not remote,
-  not open to US residents, closed, from recruiting agencies, not Python developer roles,
-  or that require a degree or a security clearance
+- Fetches jobs from 7 sources in one command, with retries and backoff
+- Filters out jobs that aren't internships, are senior (by title or by the source's
+  job level), not remote, not open to US residents, closed, from recruiting agencies,
+  not software developer roles, or that require a degree or a security clearance
 - Marks Y Combinator companies and unpaid jobs, so you can filter on them
 - Daily digest email with each new job's details, a short preview, and its apply link,
   with every job sent only once
@@ -197,7 +197,6 @@ and applications go through the source's own link.
 - [Remote OK](https://remoteok.com): jobs from Remote OK
 - [We Work Remotely](https://weworkremotely.com): jobs from the We Work Remotely RSS feed
 - [Jobicy](https://jobicy.com): jobs from Jobicy
-- [The Muse](https://www.themuse.com): jobs from The Muse public API
 - [Hacker News](https://news.ycombinator.com): monthly "Who is hiring?" posts, through
   [HN Search by Algolia](https://hn.algolia.com)
 - [JSearch](https://rapidapi.com) on RapidAPI

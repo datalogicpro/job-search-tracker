@@ -26,9 +26,9 @@ def fetch_with_fixture(monkeypatch):
     return source.fetch()
 
 
-def test_fetch_skips_legal_notice_and_non_python_jobs(monkeypatch):
+def test_fetch_skips_legal_notice_only(monkeypatch):
     jobs = fetch_with_fixture(monkeypatch)
-    assert [job.external_id for job in jobs] == ["1137557", "1137540"]
+    assert [job.external_id for job in jobs] == ["1137557", "1137540", "1137563"]
 
 
 def test_parse_worldwide_job_with_salary(monkeypatch):

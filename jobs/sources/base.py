@@ -57,6 +57,13 @@ US_STATE_CODES = (
     "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV",
     "WI", "WY", "DC",
 )
+# State codes that are not also country codes (IN is India, CA is Canada,
+# DE is Germany, and so on), so "City, ST" with one of these is a US place.
+UNAMBIGUOUS_STATE_CODES = (
+    "AK", "CT", "DC", "FL", "HI", "IA", "KS", "MI", "ND", "NH", "NJ", "NM",
+    "NV", "NY", "OH", "OK", "OR", "RI", "TX", "UT", "VT", "WA", "WI", "WV",
+    "WY",
+)
 US_CITIES = load_names("us_cities.txt")
 AMBIGUOUS_US_CITIES = load_names("us_cities_ambiguous.txt")
 
@@ -72,6 +79,9 @@ US_LOCATION_PATTERN = re.compile(
 AMBIGUOUS_CITY_PATTERN = re.compile(
     r"(?<!\w)(?i:" + names_pattern(AMBIGUOUS_US_CITIES) + r")\s*,\s*("
     + names_pattern(US_STATE_CODES) + r")(?!\w)"
+)
+STATE_CODE_PATTERN = re.compile(
+    r",\s*(" + names_pattern(UNAMBIGUOUS_STATE_CODES) + r")(?!\w)"
 )
 
 
@@ -100,7 +110,11 @@ def location_accepts_us(location: str | None) -> bool:
     text = (location or "").strip()
     if not text or text.casefold() in NO_LIMIT_LOCATIONS:
         return True
-    return bool(US_LOCATION_PATTERN.search(text) or AMBIGUOUS_CITY_PATTERN.search(text))
+    return bool(
+        US_LOCATION_PATTERN.search(text)
+        or AMBIGUOUS_CITY_PATTERN.search(text)
+        or STATE_CODE_PATTERN.search(text)
+    )
 
 
 def build_session() -> requests.Session:
@@ -151,3 +165,4 @@ class BaseSource(ABC):
         )
         response.raise_for_status()
         return response
+    

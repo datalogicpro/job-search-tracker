@@ -25,11 +25,11 @@ class JSearchSource(BaseSource):
             "X-RapidAPI-Host": RAPIDAPI_HOST,
         }
         params = {
-            "query": "python developer",
+            "query": "software developer intern",
             "country": "us",
             "date_posted": "month",
             "work_from_home": "true",
-            "job_requirements": "no_experience,under_3_years_experience",
+            "employment_types": "INTERN",
             "num_pages": 1,
         }
         data = self.request("GET", SEARCH_URL, headers=headers, params=params).json()
@@ -61,4 +61,3 @@ class JSearchSource(BaseSource):
     @staticmethod
     def to_decimal(value) -> Decimal | None:
         return Decimal(str(value)) if value is not None else None
-    

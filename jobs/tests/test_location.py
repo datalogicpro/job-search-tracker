@@ -27,6 +27,8 @@ from jobs.sources.base import location_accepts_us
         "Cambridge, MA",
         "Vancouver, WA",
         "Athens, Georgia",
+        "Mequon, WI",
+        "Austin, TX",
     ],
 )
 def test_accepts_us_locations(location):
@@ -50,6 +52,9 @@ def test_accepts_us_locations(location):
         "Athens, Greece",
         "Vancouver",
         "Cambridge, or London",
+        "Bangalore, IN",
+        "Berlin, DE",
+        "Toronto, ON",
     ],
 )
 def test_rejects_non_us_locations(location):

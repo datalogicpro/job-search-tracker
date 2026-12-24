@@ -14,8 +14,8 @@ class HimalayasSource(BaseSource):
         jobs = []
         for page in range(1, MAX_PAGES + 1):
             params = {
-                "q": "python",
-                "seniority": "Entry-level",
+                "q": "software",
+                "employment_type": "Intern",
                 "country": "US",
                 "sort": "recent",
                 "page": page,

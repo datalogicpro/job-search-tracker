@@ -27,7 +27,13 @@ DEVELOPER_TITLE_PATTERN = re.compile(
     r"\b(developer|engineer|engineering|programmer|software|backend|back-end)\b",
     re.IGNORECASE,
 )
-PYTHON_PATTERN = re.compile(r"\bpython\b", re.IGNORECASE)
+NON_SOFTWARE_ENGINEERING_PATTERN = re.compile(
+    r"\b(chemical|mechanical|electrical|civil|materials?|manufacturing|industrial|"
+    r"structural|aerospace|biomedical|environmental|petroleum|nuclear|production)\b",
+    re.IGNORECASE,
+)
+SOFTWARE_PATTERN = re.compile(r"\bsoftware\b", re.IGNORECASE)
+INTERNSHIP_PATTERN = re.compile(r"\bintern(ship)?s?\b", re.IGNORECASE)
 UNPAID_PATTERN = re.compile(r"\bunpaid\b", re.IGNORECASE)
 
 DEGREE_PATTERN = re.compile(
@@ -76,6 +82,19 @@ def is_senior_only(text: str) -> bool:
     return bool(SENIOR_TITLE_PATTERN.search(text) and not JUNIOR_TITLE_PATTERN.search(text))
 
 
+def is_internship(job: JobData) -> bool:
+    text = f"{job.title} {job.employment_type} {job.seniority}"
+    return bool(INTERNSHIP_PATTERN.search(text))
+
+
+def is_developer_job(title: str) -> bool:
+    if not DEVELOPER_TITLE_PATTERN.search(title):
+        return False
+    if NON_SOFTWARE_ENGINEERING_PATTERN.search(title) and not SOFTWARE_PATTERN.search(title):
+        return False
+    return True
+
+
 def rejection_reason(job: JobData) -> str | None:
     if not job.is_remote:
         return "not remote"
@@ -90,18 +109,17 @@ def rejection_reason(job: JobData) -> str | None:
     if any(blocked in company for blocked in BLOCKED_COMPANIES):
         return "blocked company"
 
+    if not is_internship(job):
+        return "not an internship"
+
     if is_senior_only(job.title):
         return "senior title"
     if is_senior_only(job.seniority):
         return "senior level"
     if INELIGIBLE_TITLE_PATTERN.search(job.title):
         return "not an eligible role"
-
-    is_python_job = PYTHON_PATTERN.search(job.title) or (
-        DEVELOPER_TITLE_PATTERN.search(job.title) and PYTHON_PATTERN.search(job.description)
-    )
-    if not is_python_job:
-        return "not a Python developer job"
+    if not is_developer_job(job.title):
+        return "not a developer job"
 
     if requires_degree(job):
         return "degree required"
