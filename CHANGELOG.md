@@ -46,6 +46,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Tests for every source, the filters, the location check, logging,
   the health endpoint, the email backend, the digest, and application tracking
 - `.env.example`, `README.md`, and this changelog
+- Student-only filter that rejects internships for current students, such as posts
+  that say "currently enrolled", "pursuing a degree", "rising junior", or "class of 2027"
 
 ### Changed
 

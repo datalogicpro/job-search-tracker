@@ -12,7 +12,8 @@ US residents, with startups (Y Combinator companies) marked.
 - Fetches jobs from 7 sources in one command, with retries and backoff
 - Filters out jobs that aren't internships, are senior (by title or by the source's
   job level), not remote, not open to US residents, closed, from recruiting agencies,
-  not software developer roles, or that require a degree or a security clearance
+  not software developer roles, only for current students, or that require a degree
+  or a security clearance
 - Marks Y Combinator companies and unpaid jobs, so you can filter on them
 - Daily digest email with each new job's details, a short preview, and its apply link,
   with every job sent only once

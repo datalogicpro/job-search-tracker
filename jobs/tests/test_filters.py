@@ -191,6 +191,27 @@ def test_rejects_degree_a_plus_when_not_allowed(settings):
 @pytest.mark.parametrize(
     "description",
     [
+        "Applicants must be currently enrolled at a university.",
+        "You are pursuing a computer science degree.",
+        "Open to rising juniors and seniors.",
+        "For members of the class of 2027.",
+        "<p>Current college students only.</p>",
+        "Please list your expected graduation month.",
+    ],
+)
+def test_rejects_student_only_internship(description):
+    job = make_job(description=description)
+    assert rejection_reason(job) == "student enrollment required"
+
+
+def test_keeps_internship_open_to_self_taught():
+    job = make_job(description="Open to self-taught developers and career changers.")
+    assert rejection_reason(job) is None
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
         "Python skills. Active TS/SCI clearance required.",
         "<p>Python skills.</p><p>Must hold a Secret clearance.</p>",
     ],

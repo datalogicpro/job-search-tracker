@@ -44,6 +44,14 @@ DEGREE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 DEGREE_EXCEPTION_PATTERN = re.compile(r"a plus|nice to have", re.IGNORECASE)
+ENROLLMENT_PATTERN = re.compile(
+    r"\b(currently enrolled|must be enrolled|enrolled (in|at) an? (accredited )?"
+    r"(college|university|degree)|pursuing an? .{0,40}?(degree|bachelor|master|ph\.?d)|"
+    r"current (college |university |undergraduate |graduate )?students?|"
+    r"rising (sophomore|junior|senior)s?|returning to school|class of 20\d\d|"
+    r"expected graduation|graduation date)\b",
+    re.IGNORECASE,
+)
 CLEARANCE_PATTERN = re.compile(
     r"\b(ts/sci|(active|current|secret|top secret|security|government|public trust)\s+clearance)\b",
     re.IGNORECASE,
@@ -71,6 +79,11 @@ def requires_degree(job: JobData) -> bool:
         if not DEGREE_EXCEPTION_PATTERN.search(text[start:end]):
             return True
     return False
+
+
+def requires_enrollment(job: JobData) -> bool:
+    text = plain_text(f"{job.title} {job.description}")
+    return bool(ENROLLMENT_PATTERN.search(text))
 
 
 def requires_clearance(job: JobData) -> bool:
@@ -123,6 +136,8 @@ def rejection_reason(job: JobData) -> str | None:
 
     if requires_degree(job):
         return "degree required"
+    if requires_enrollment(job):
+        return "student enrollment required"
     if requires_clearance(job):
         return "security clearance required"
     return None
